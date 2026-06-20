@@ -1,0 +1,57 @@
+:root {
+  /* 디자인 토큰 (Figma 홈화면 기준) */
+  --color-text: #333333;
+  --color-text-sub: #555555;
+  --color-text-muted: #666666;
+  --color-text-soft: #888888;
+  --color-border: #c7c7c7;
+  --color-border-soft: #c1c1c1;
+  --color-surface: #fafafa;
+  --color-navy: #010d31;
+  --color-instagram: #011655;
+  --color-github: #3956b6;
+  --color-velog: #178d94;
+  --color-section: #2462aa;
+
+  --content-width: 1200px;
+
+  font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 페이지 콘텐츠 공통 가로폭 */
+.container {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 16px;
+}

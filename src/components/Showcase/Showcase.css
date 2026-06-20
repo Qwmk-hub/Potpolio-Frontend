@@ -1,0 +1,92 @@
+.showcase {
+  padding: 16px 0;
+}
+
+.showcase__grid {
+  display: grid;
+  grid-template-columns: 790fr 400fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+/* ---- 좌측 히어로 이미지 ---- */
+.showcase__hero {
+  height: 400px;
+  background: linear-gradient(135deg, #e9eef5 0%, #d6dfeb 100%);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.showcase__hero-hint {
+  color: #9aa6b5;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* ---- 우측 파란 패널 (2 x 2 버튼) ---- */
+.showcase__panel {
+  height: 400px;
+  background: var(--color-section);
+  border-radius: 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.showcase__panel-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+  text-align: center;
+  transition: background-color 0.15s ease;
+}
+
+.showcase__panel-link:hover,
+.showcase__panel-link:focus-visible {
+  background: rgba(0, 0, 0, 0.16);
+  outline: none;
+}
+
+.showcase__panel-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.showcase__panel-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.showcase__panel-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- 반응형 ---- */
+@media (max-width: 900px) {
+  .showcase__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .showcase__hero,
+  .showcase__panel {
+    height: auto;
+  }
+
+  .showcase__hero {
+    aspect-ratio: 790 / 400;
+  }
+
+  .showcase__panel {
+    min-height: 360px;
+  }
+}

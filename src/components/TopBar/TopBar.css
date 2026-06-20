@@ -1,0 +1,63 @@
+.topbar {
+  width: 100%;
+  height: 36px;
+  background: var(--color-navy);
+}
+
+.topbar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.topbar__links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar__item:not(:last-child) {
+  position: relative;
+  padding-right: 16px;
+}
+
+.topbar__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.topbar__link {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  transition: color 0.15s ease;
+}
+
+.topbar__link:hover {
+  color: #ffffff;
+}
+
+.topbar__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 2px;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.topbar__lang-icon {
+  font-size: 10px;
+}
