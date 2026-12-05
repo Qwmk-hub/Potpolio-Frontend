@@ -9,22 +9,6 @@
   align-items: stretch;
 }
 
-/* ---- 좌측 히어로 이미지 ---- */
-.showcase__hero {
-  height: 400px;
-  background: linear-gradient(135deg, #e9eef5 0%, #d6dfeb 100%);
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.showcase__hero-hint {
-  color: #9aa6b5;
-  font-size: 18px;
-  font-weight: 500;
-}
-
 /* ---- 우측 파란 패널 (2 x 2 버튼) ---- */
 .showcase__panel {
   height: 400px;
@@ -77,13 +61,8 @@
     grid-template-columns: 1fr;
   }
 
-  .showcase__hero,
   .showcase__panel {
     height: auto;
-  }
-
-  .showcase__hero {
-    aspect-ratio: 790 / 400;
   }
 
   .showcase__panel {

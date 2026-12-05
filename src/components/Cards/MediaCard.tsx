@@ -1,6 +1,11 @@
-import { mediaItems, socialLinks } from "../../data/home";
+import { mediaItems } from "../../data/home";
+import { useContent } from "../../content/ContentContext";
 
 export default function MediaCard() {
+  const { posts } = useContent();
+  const socialLinks = posts.filter(p => p.section === "contact").flatMap(p => p.links)
+    .filter(link => /github\.com|instagram\.com|linkedin\.com/.test(link.url)).slice(0,3)
+    .map((link,index) => ({ label: link.label, href: link.url, color: ["var(--color-instagram)", "var(--color-github)", "var(--color-velog)"][index] }));
   return (
     <article className="card card--media">
       <div className="media__top">

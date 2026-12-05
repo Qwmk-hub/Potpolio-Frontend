@@ -1,0 +1,9 @@
+.auth-login, .auth-user { display: flex; align-items: center; gap: 10px; position: relative; color: #fff; font-size: 12px; }
+.auth-user__name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-button { background: transparent; border: 1px solid #ffffff80; color: #fff; border-radius: 3px; padding: 3px 8px; white-space: nowrap; }
+.auth-button:disabled { cursor: default; opacity: .65; }
+.auth-google { min-height: 32px; }
+.auth-google--busy { pointer-events: none; opacity: .6; }
+.auth-error { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: min(320px, calc(100vw - 32px)); padding: 12px; border: 1px solid #efbbbb; border-radius: 6px; background: #fff5f5; color: #8b1c1c; box-shadow: 0 4px 12px #0002; }
+.auth-error button { display: block; margin-top: 8px; }
+@media (max-width: 640px) { .topbar__inner { flex-wrap: wrap; justify-content: center; padding-top: 6px; padding-bottom: 6px; gap: 8px 16px; } }

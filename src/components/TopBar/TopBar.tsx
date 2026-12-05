@@ -1,5 +1,6 @@
 import { footerLinks } from "../../data/home";
 import "./TopBar.css";
+import GoogleLogin from "../../auth/GoogleLogin";
 
 export default function TopBar() {
   return (
@@ -14,6 +15,7 @@ export default function TopBar() {
             </li>
           ))}
         </ul>
+        <GoogleLogin />
         <button type="button" className="topbar__lang">
           ENG
           <span className="topbar__lang-icon" aria-hidden="true">

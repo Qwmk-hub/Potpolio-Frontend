@@ -1,18 +1,21 @@
 import CardList from "./CardList";
-import { goalItems } from "../../data/home";
+import { useContent } from "../../content/ContentContext";
+import { recentPosts } from "../../content/types";
 
 export default function GoalCard() {
+  const { posts } = useContent();
+  const items = recentPosts(posts).slice(0,4);
   return (
     <article className="card card--bordered">
       <div className="card__head">
         <div className="card__head-titles">
-          <span className="card__head-title">목표</span>
+          <span className="card__head-title">최근활동</span>
         </div>
-        <a className="card__more" href="#goal" aria-label="더보기">
+        <a className="card__more" href="#recent" aria-label="최근활동 더보기">
           +
         </a>
       </div>
-      <CardList items={goalItems} />
+      <CardList items={items} />
     </article>
   );
 }

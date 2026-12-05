@@ -1,8 +1,8 @@
 import TopBar from "./components/TopBar/TopBar";
 import Header from "./components/Header/Header";
 import NavBar from "./components/NavBar/NavBar";
-import Showcase from "./components/Showcase/Showcase";
-import Cards from "./components/Cards/Cards";
+import Portfolio from "./content/Portfolio";
+import { ContentProvider } from "./content/ContentContext";
 
 export default function App() {
   return (
@@ -10,10 +10,7 @@ export default function App() {
       <TopBar />
       <Header />
       <NavBar />
-      <main>
-        <Showcase />
-        <Cards />
-      </main>
+      <ContentProvider><main><Portfolio /></main></ContentProvider>
     </>
   );
 }
