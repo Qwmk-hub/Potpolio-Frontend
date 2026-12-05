@@ -37,12 +37,14 @@ GitHub Actions → GitHub Pages로 구성했습니다. 원격 push와 실제 배
 | --- | --- |
 | `VITE_GOOGLE_CLIENT_ID` | Google 웹 클라이언트 ID |
 | `VITE_API_BASE_URL` | Railway 공개 HTTPS 주소. 예: `https://your-api.up.railway.app` (`/api` 제외) |
-| `VITE_BASE_PATH` | 일반 저장소는 생략 가능(자동 `/저장소이름/`). 사용자 사이트 또는 커스텀 도메인은 `/` |
+| `VITE_BASE_PATH` | 현재 `sungcheol.com`은 `/`. 생략해도 `/`로 빌드합니다. 커스텀 도메인 없이 GitHub 프로젝트 주소만 사용하면 `/Potpolio-Frontend/`로 변경합니다. |
 
 3. 백엔드 `CORS_ALLOWED_ORIGINS`를 프론트 원본(예: `https://YOUR_USERNAME.github.io`)으로 설정합니다.
 4. `main`에 push하면 테스트·빌드 후 배포됩니다. 기본 브랜치가 다르면 `.github/workflows/deploy.yml`의 `main` 조건을 바꾸세요.
 
 Vite 환경변수는 **빌드 시점**에 포함되므로 GitHub에서 값을 수정하면 워크플로를 다시 실행해야 합니다. `.env`는 커밋하지 않습니다.
+
+커스텀 도메인에서 화면 전체가 비고 `/Potpolio-Frontend/assets/...` 요청이 404이면 GitHub **Repository Variables**의 `VITE_BASE_PATH`를 `/`로 설정한 뒤 Actions에서 **Re-run all jobs**를 실행하세요. 로컬 `.env`만 변경하면 GitHub 배포에는 반영되지 않습니다. `sungcheol.com`을 사용하려면 Railway의 `CORS_ALLOWED_ORIGINS`와 Google OAuth의 승인된 JavaScript 원본에도 `https://sungcheol.com`을 등록해야 합니다.
 
 ## 인증 동작
 
