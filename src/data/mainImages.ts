@@ -8,7 +8,7 @@ export const mainImages = [
   },
   {
     file: "main_2.jpeg", alt: "벚꽃이 핀 ERICA 조형물 앞에서 촬영한 단체사진",
-    title: "14명의 임원진을 이끄는 리더십", subtitle: "Team Leadership",
+    title: "학회 운영 및 조직 관리", subtitle: "Team Leadership",
   },
   {
     file: "main_3.jpeg", alt: "행사에서 마이크를 들고 발표하는 모습",
@@ -20,6 +20,6 @@ export const mainImages = [
   },
   {
     file: "main_5.jpeg", alt: "HYAI 세미나 강의실에서 촬영한 단체 기념사진",
-    title: "누적 1,043명의 학회원을 이끌다", subtitle: "Community Leadership",
+    title: "누적 240명의 학회원을 이끌다", subtitle: "Community Leadership",
   },
 ].map((image) => ({ ...image, src: `${mainImageBaseUrl}/${image.file}` }));

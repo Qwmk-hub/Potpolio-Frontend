@@ -48,6 +48,15 @@ button {
   cursor: pointer;
 }
 
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell > main { flex: 1; }
+
 /* 페이지 콘텐츠 공통 가로폭 */
 .container {
   width: 100%;

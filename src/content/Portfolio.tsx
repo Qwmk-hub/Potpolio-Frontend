@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Showcase from "../components/Showcase/Showcase";
 import Cards from "../components/Cards/Cards";
 import { useAuth } from "../auth/AuthContext";
@@ -6,16 +6,27 @@ import { ContentStatus, useContent } from "./ContentContext";
 import { errorMessage, recentPosts, sections, type Post, type Section } from "./types";
 import PostEditor from "./PostEditor";
 import MediaLibrary from "./MediaLibrary";
+import PostList from "./PostList";
+import Pagination from "./Pagination";
 import "./content.css";
+
+const PROJECTS_PER_PAGE = 6;
 
 export default function Portfolio() {
   const [route, setRoute] = useState(() => window.location.hash.slice(1) || "top");
   const [editor, setEditor] = useState<{ post?: Post; section: Section } | null>(null);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [projectPage, setProjectPage] = useState(1);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const { posts, loading, error: loadError, remove } = useContent();
   const { session } = useAuth();
   const isAdmin = session?.user.role === "ADMIN";
+  const projectPageCount = Math.max(1, Math.ceil(posts.filter(post => post.section === "projects").length / PROJECTS_PER_PAGE));
+  const currentProjectPage = Math.min(projectPage, projectPageCount);
+  useEffect(() => {
+    if (!loading && !loadError) setProjectPage(page => Math.min(page, projectPageCount));
+  }, [projectPageCount, loading, loadError]);
   useEffect(() => {
     const change = () => { setRoute(window.location.hash.slice(1) || "top"); setError(""); window.scrollTo({ top: 0, behavior: "instant" }); };
     window.addEventListener("hashchange", change); return () => window.removeEventListener("hashchange", change);
@@ -27,6 +38,14 @@ export default function Portfolio() {
     : route === "progress" ? recentPosts(posts).filter(p => p.inProgress)
     : route === "recent" ? recentPosts(posts) : [];
   const title = section ? sections[section] : route === "progress" ? "진행중" : "최근활동";
+  const visiblePosts = section === "projects"
+    ? listing.slice((currentProjectPage - 1) * PROJECTS_PER_PAGE, currentProjectPage * PROJECTS_PER_PAGE)
+    : listing;
+  const changeProjectPage = (page: number) => {
+    setProjectPage(page);
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  };
   const deletePost = async (post: Post) => {
     if (deleting || !window.confirm(`‘${post.title}’ 글을 삭제할까요? 첨부 사진은 사진 보관함에 남습니다.`)) return;
     setDeleting(true); setError("");
@@ -40,16 +59,13 @@ export default function Portfolio() {
         <ContentStatus />
         {error && <p className="content-error" role="alert">{error}</p>}
         {(section || route === "progress" || route === "recent") && <>
-          <div className="content-heading"><div><p className="content-eyebrow">SUNG CHEOL’S PORTFOLIO</p><h1>{title}</h1></div>
+          <div className="content-heading content-heading--list"><h1 ref={headingRef} tabIndex={-1}>{title}</h1>
             {isAdmin && <button className="button-primary" onClick={() => setEditor({ section: section ?? "activities" })}>글 작성</button>}</div>
           {!loading && !loadError && !listing.length && <div className="content-empty"><h2>아직 등록된 글이 없습니다.</h2><p>{isAdmin ? "첫 번째 이야기를 작성해 보세요." : "새로운 소식을 준비하고 있습니다."}</p></div>}
-          <div className="post-grid">{listing.map(post => <article className="post-card" key={post.id}>
-            <a href={`#post/${post.id}`}>
-              {post.images[0] && <img className="post-card__image" src={post.images[0].url} alt={post.images[0].name} loading="lazy" />}
-              <div className="post-card__body"><div className="post-meta"><span>{sections[post.section]}</span>{post.inProgress && <span className="progress-badge">진행중</span>}</div><h2>{post.title}</h2>{post.subtitle && <p className="post-subtitle">{post.subtitle}</p>}<p className="post-summary">{post.summary}</p><p className="post-period">{post.period || post.sortDate.replace(/-/g, ".")}</p><span className="post-read">자세히 보기 ↗</span></div>
-            </a>
-            {isAdmin && <div className="post-card__actions"><button onClick={() => setEditor({ post, section: post.section })}>수정</button><button disabled={deleting} onClick={() => void deletePost(post)}>삭제</button></div>}
-          </article>)}</div>
+          <PostList posts={visiblePosts} title={title} showSection={!section} isAdmin={isAdmin} deleting={deleting}
+            onEdit={post => setEditor({ post, section: post.section })}
+            onDelete={post => void deletePost(post)} />
+          {section === "projects" && <Pagination page={currentProjectPage} pageCount={projectPageCount} onChange={changeProjectPage} />}
         </>}
         {selected && <article className="post-detail">
           <a className="content-back" href={`#${selected.section}`}>← {sections[selected.section]} 목록</a>

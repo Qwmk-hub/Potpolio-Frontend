@@ -2,27 +2,38 @@
 .content-back { display: inline-block; color: #58677c; font-size: 14px; margin: 0 0 24px; }
 .content-back:hover, .detail-links a:hover { text-decoration: underline; }
 .content-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 8px 0 32px; }
-.content-eyebrow { letter-spacing: .16em; font-size: 11px; font-weight: 700; color: var(--color-section); margin: 0 0 10px; }
 .content-heading h1, .post-detail h1 { color: var(--color-navy); font-size: clamp(25px, 3vw, 36px); line-height: 1.4; margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .content-status { margin: 12px 0; font-size: 14px; color: #52627a; }
 .content-error { background: #fff4f3; color: #9f2424; border: 1px solid #f0c2bd; padding: 12px 16px; border-radius: 6px; font-size: 14px; }
 .content-error button { margin-left: 12px; }
 .content-empty { text-align: center; padding: 72px 20px; border: 1px solid #dbe2eb; background: #fafbfd; color: #66758b; }
 .content-empty h2 { font-size: 20px; color: #3b4d65; }
-.post-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
-.post-card { border: 1px solid #dce3ed; background: #fff; display: flex; flex-direction: column; min-width: 0; }
-.post-card > a { display: block; flex: 1; }
-.post-card:hover { border-color: #7d9bc1; }
-.post-card__body { padding: 25px; }
-.post-card h2 { font-size: 20px; line-height: 1.55; color: #142b50; margin: 14px 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.content-heading--list { margin-bottom: 28px; padding: 0 0 18px; border-bottom: 1px solid #dce3ed; }
+.content-heading--list h1 { color: #25282d; font-size: clamp(28px, 3vw, 36px); }
+.content-heading--list h1 { scroll-margin-top: 24px; }
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 40px; padding-top: 24px; border-top: 1px solid #dce3ed; }
+.pagination button { min-width: 40px; min-height: 40px; }
+.pagination button[aria-current="page"] { color: #fff; background: var(--color-section); border-color: var(--color-section); font-weight: 700; }
+.pagination button:not(:disabled):not([aria-current="page"]):hover { background: #eef4fb; }
+.portfolio-list { list-style: disc; padding-left: 26px; margin: 0; color: #292e35; }
+.portfolio-list__item { padding-left: 3px; }
+.portfolio-list__item + .portfolio-list__item { margin-top: 34px; }
+.portfolio-list__item::marker { font-size: 18px; }
+.portfolio-list__header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 16px; }
+.portfolio-list__title { flex: 1; min-width: 0; margin: 0; font-size: 20px; line-height: 1.75; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.portfolio-list__title a { color: inherit; }
+.portfolio-list__title a:hover, .portfolio-list__title a:focus-visible { color: var(--color-section); text-decoration: underline; text-underline-offset: 4px; }
+.portfolio-list__period { font-weight: 400; color: #505965; }
+.portfolio-list__actions { display: flex; flex-shrink: 0; gap: 8px; }
+.portfolio-list__details { list-style: circle; padding-left: 26px; margin: 14px 0 0; font-size: 17px; line-height: 1.85; color: #3d4652; }
+.portfolio-list__details > li { padding-left: 2px; margin-top: 7px; word-break: keep-all; overflow-wrap: anywhere; }
+.portfolio-list__label { font-weight: 500; }
+.portfolio-list__external { color: #1465be; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; word-break: break-word; }
+.portfolio-list__image { display: block; width: min(100%, 320px); margin: 18px 0 0 26px; }
+.portfolio-list__image img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; color: #3566a0; font-weight: 600; }
 .progress-badge { background: #edf5f1; color: #247250; padding: 3px 8px; border-radius: 3px; }
-.post-subtitle { font-size: 13px; color: #4b6380; margin: 0 0 14px; }
-.post-summary { color: #596577; font-size: 14px; line-height: 1.9; margin: 14px 0; white-space: pre-line; }
 .post-period { font-size: 13px; color: #6a7686; margin: 16px 0; }
-.post-read { color: #2c60a3; display: block; margin-top: 22px; font-size: 12px; font-weight: 600; }
-.post-card__image { width: 100%; height: 190px; object-fit: cover; display: block; }
-.post-card__actions { display: flex; gap: 8px; padding: 12px 25px; border-top: 1px solid #e6ebf2; }
 .content-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
 .portfolio-content button, .post-editor button, .admin-home button, .content-status button, .button-link { border: 1px solid #b9c6d8; background: #fff; color: #233e63; padding: 8px 15px; border-radius: 4px; font-size: 13px; line-height: 1.5; }
 button.button-primary { background: #123c74; color: #fff; border-color: #123c74; white-space: nowrap; }
@@ -66,10 +77,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .upload-label { display: block; padding: 18px; border: 1px dashed #a5bbd5; background: #f5f8fc; }
 .upload-label span { font-size: 12px; color: #6a7b91; margin-left: 8px; }
 .upload-label input { display: block; margin-top: 12px; max-width: 100%; }
-@media (max-width: 900px) { .post-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) {
- .post-grid { grid-template-columns: 1fr; gap: 16px; } .post-card__body { padding: 20px; }
- .portfolio-content { padding-top: 20px; } .content-heading { gap: 12px; } .content-eyebrow { font-size: 9px; }
+ .content-heading--list { margin-bottom: 22px; padding-bottom: 14px; }
+ .portfolio-list { padding-left: 20px; }
+ .portfolio-list__title { font-size: 18px; flex-basis: 100%; }
+ .portfolio-list__period { font-size: 16px; }
+ .portfolio-list__details { font-size: 15px; padding-left: 18px; margin-top: 12px; }
+ .portfolio-list__item + .portfolio-list__item { margin-top: 28px; }
+ .portfolio-list__image { margin-left: 0; }
+ .portfolio-content { padding-top: 20px; } .content-heading { gap: 12px; }
  .post-editor { padding: 18px; max-height: calc(100dvh - 20px); } .editor-link { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid #dce3ed; }
  .editor-link label { margin: 6px 0; } .editor-link button { justify-self: end; }
  .editor-images, .media-library__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
