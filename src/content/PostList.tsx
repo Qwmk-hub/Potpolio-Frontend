@@ -1,4 +1,5 @@
 import { sections, type Post } from "./types";
+import { formatPostText } from "./formatPostText";
 
 interface PostListProps {
   posts: Post[];
@@ -25,7 +26,7 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
       const subtitle = post.subtitle.trim();
       const labeledSubtitle = /^[^:：\n]{1,20}\s*[:：]/.test(subtitle);
       const description = post.section === "awards" ? post.summary || post.body : post.body || post.summary;
-      const paragraphs = description.trim().split(/\n+/).map(line => line.trim()).filter(Boolean);
+      const body = formatPostText(description).replace(/^(내용|주요 활동)[ \t]*[:：][ \t]*/, "");
       return <li className="portfolio-list__item" key={post.id}>
         <div className="portfolio-list__header">
           <h2 className="portfolio-list__title">
@@ -41,10 +42,9 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
         <ul className="portfolio-list__details">
           {showSection && <li><span className="portfolio-list__label">분류:</span> {sections[post.section]}</li>}
           {subtitle && <li>{labeledSubtitle ? subtitle : <><span className="portfolio-list__label">{subtitleLabel(post)}:</span> {subtitle}</>}</li>}
-          {paragraphs.map((paragraph, index) => <li key={index}>
-            {index === 0 && <><span className="portfolio-list__label">{descriptionLabel(post)}:</span>{" "}</>}
-            {index === 0 ? paragraph.replace(/^(내용|주요 활동)\s*[:：]\s*/, "") : paragraph}
-          </li>)}
+          {body && <li className="portfolio-list__body">
+            <span className="portfolio-list__label">{descriptionLabel(post)}:</span>{" "}{body}
+          </li>}
           {post.links.map((link, index) => <li key={`link-${index}`}>
             <span className="portfolio-list__label">{link.label || "관련 링크"}:</span>{" "}
             <a className="portfolio-list__external" href={link.url} target="_blank" rel="noreferrer">{link.url}</a>

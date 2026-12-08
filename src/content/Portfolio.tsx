@@ -8,6 +8,7 @@ import PostEditor from "./PostEditor";
 import MediaLibrary from "./MediaLibrary";
 import PostList from "./PostList";
 import Pagination from "./Pagination";
+import { formatPostText } from "./formatPostText";
 import "./content.css";
 
 const PROJECTS_PER_PAGE = 6;
@@ -72,7 +73,7 @@ export default function Portfolio() {
           <div className="post-meta"><span>{sections[selected.section]}</span>{selected.inProgress && <span className="progress-badge">진행중</span>}</div>
           <h1>{selected.title}</h1>{selected.subtitle && <p className="detail-subtitle">{selected.subtitle}</p>}<p className="post-period">{selected.period}</p>
           {isAdmin && <div className="content-actions"><button onClick={() => setEditor({ post: selected, section: selected.section })}>글 수정</button><button disabled={deleting} onClick={() => void deletePost(selected)}>{deleting ? "삭제 중…" : "글 삭제"}</button><a className="button-link" href="#manage-media">사진 보관함</a></div>}
-          {selected.summary && <p className="detail-summary">{selected.summary}</p>}<div className="post-body">{selected.body}</div>
+          {selected.summary && <p className="detail-summary">{formatPostText(selected.summary)}</p>}<div className="post-body">{formatPostText(selected.body)}</div>
           {selected.images.length > 0 && <div className="detail-images">{selected.images.map(item => <figure key={item.id}><a href={item.url} target="_blank" rel="noreferrer"><img src={item.url} alt={item.name} loading="lazy" /></a></figure>)}</div>}
           {selected.links.length > 0 && <div className="detail-links"><h2>관련 링크</h2>{selected.links.map((link,index) => <a key={index} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}
         </article>}
