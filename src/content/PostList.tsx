@@ -22,7 +22,8 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
     {posts.map(post => {
       const subtitle = post.subtitle.trim();
       const labeledSubtitle = /^[^:：\n]{1,20}\s*[:：]/.test(subtitle);
-      const summary = formatPostText(post.summary).replace(/^(요약|내용|주요 활동)[ \t]*[:：][ \t]*/, "");
+      const showBody = post.section === "about" && !!post.body.trim();
+      const description = formatPostText(showBody ? post.body : post.summary).replace(/^(요약|내용|주요 활동)[ \t]*[:：][ \t]*/, "");
       const thumbnail = post.images.find(isImage);
       return <li className="portfolio-list__item" key={post.id}>
         <div className="portfolio-list__header">
@@ -39,8 +40,8 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
         <ul className="portfolio-list__details">
           {showSection && <li><span className="portfolio-list__label">분류:</span> {sections[post.section]}</li>}
           {subtitle && <li>{labeledSubtitle ? subtitle : <><span className="portfolio-list__label">{subtitleLabel(post)}:</span> {subtitle}</>}</li>}
-          {summary && <li className="portfolio-list__body">
-            <span className="portfolio-list__label">요약:</span>{" "}{summary}
+          {description && <li className="portfolio-list__body">
+            <span className="portfolio-list__label">{showBody ? "내용" : "요약"}:</span>{" "}{description}
           </li>}
           {post.links.map((link, index) => <li key={`link-${index}`}>
             <span className="portfolio-list__label">{link.label || "관련 링크"}:</span>{" "}
