@@ -4,7 +4,7 @@ import { loadGoogleIdentity } from "./google";
 import "./auth.css";
 
 export default function GoogleLogin() {
-  const { session, busy, error, login, logout } = useAuth();
+  const { session, busy, error, logoutFailed, login, logout } = useAuth();
   const button = useRef<HTMLDivElement>(null);
   const [loadError, setLoadError] = useState("");
   const [ready, setReady] = useState(false);
@@ -34,7 +34,7 @@ export default function GoogleLogin() {
   if (session) return (
     <div className="auth-user">
       <span className="auth-user__name">{session.user.name}님</span>
-      <button type="button" className="auth-button" onClick={logout}>로그아웃</button>
+      <button type="button" className="auth-button" disabled={busy} onClick={() => void logout()}>로그아웃</button>
     </div>
   );
 
@@ -47,6 +47,7 @@ export default function GoogleLogin() {
       {(error || loadError) && <div className="auth-error" role="alert">
         {loadError || error}
         {loadError && <button type="button" onClick={() => setRetry((value) => value + 1)}>다시 시도</button>}
+        {logoutFailed && <button type="button" disabled={busy} onClick={() => void logout()}>로그아웃 다시 시도</button>}
       </div>}
     </div>
   );

@@ -6,6 +6,7 @@ export type Section = keyof typeof sections;
 export interface PostLink { label: string; url: string }
 export interface Media { id: string; url: string; name: string; contentType: string; size: number; usageCount: number }
 export interface PostInput {
+  // The existing images/imageIds API fields hold both photos and PDF attachments.
   section: Section; title: string; subtitle: string; summary: string; body: string;
   period: string; sortDate: string; inProgress: boolean; links: PostLink[]; imageIds: string[]; version: number;
 }

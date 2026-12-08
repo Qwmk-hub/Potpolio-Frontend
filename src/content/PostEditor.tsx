@@ -3,6 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 import { useContent } from "./ContentContext";
 import { errorMessage, sections, type Media, type Post, type PostInput, type Section } from "./types";
 import MediaLibrary from "./MediaLibrary";
+import { MediaPreview } from "./MediaAttachments";
 import GoogleLogin from "../auth/GoogleLogin";
 
 export default function PostEditor({ post, section, onClose, onSaved }: {
@@ -58,8 +59,8 @@ export default function PostEditor({ post, section, onClose, onSaved }: {
           <label>주소 {index+1}<input required maxLength={2000} placeholder="https://…" value={link.url} onChange={e => patch({ links: input.links.map((l,i) => i === index ? { ...l, url: e.target.value } : l) })} /></label>
           <button type="button" aria-label={`링크 ${index+1} 삭제`} onClick={() => patch({ links: input.links.filter((_,i) => i !== index) })}>삭제</button>
         </div>)}
-        <div className="editor-subhead"><h3>사진 ({images.length}/20)</h3><button type="button" disabled={uploading} onClick={() => setLibrary(!library)}>{library ? "사진 보관함 닫기" : "사진 첨부 / 관리"}</button></div>
-        {images.length > 0 && <ul className="editor-images">{images.map(item => <li key={item.id}><img src={item.url} alt={item.name} /><button type="button" onClick={() => { setImages(previous => previous.filter(m => m.id !== item.id)); setDirty(true); }}>첨부 해제</button></li>)}</ul>}
+        <div className="editor-subhead"><h3>첨부 파일 ({images.length}/20)</h3><button type="button" disabled={uploading} onClick={() => setLibrary(!library)}>{library ? "파일 보관함 닫기" : "사진 · PDF 첨부 / 관리"}</button></div>
+        {images.length > 0 && <ul className="editor-images">{images.map(item => <li key={item.id}><MediaPreview media={item} /><span className="media-library__name" title={item.name}>{item.name}</span><button type="button" onClick={() => { setImages(previous => previous.filter(m => m.id !== item.id)); setDirty(true); }}>첨부 해제</button></li>)}</ul>}
       </fieldset>
       {library && <MediaLibrary selected={images} onBusy={setUploading} onSelect={item => { setImages(previous => previous.length < 20 && !previous.some(m => m.id === item.id) ? [...previous,item] : previous); setDirty(true); }} />}
       {error && <p className="content-error" role="alert">{error}</p>}

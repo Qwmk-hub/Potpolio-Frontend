@@ -1,5 +1,6 @@
 import { sections, type Post } from "./types";
 import { formatPostText } from "./formatPostText";
+import DocumentAttachments, { isImage } from "./MediaAttachments";
 
 interface PostListProps {
   posts: Post[];
@@ -27,6 +28,7 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
       const labeledSubtitle = /^[^:：\n]{1,20}\s*[:：]/.test(subtitle);
       const description = post.section === "awards" ? post.summary || post.body : post.body || post.summary;
       const body = formatPostText(description).replace(/^(내용|주요 활동)[ \t]*[:：][ \t]*/, "");
+      const thumbnail = post.images.find(isImage);
       return <li className="portfolio-list__item" key={post.id}>
         <div className="portfolio-list__header">
           <h2 className="portfolio-list__title">
@@ -50,9 +52,10 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
             <a className="portfolio-list__external" href={link.url} target="_blank" rel="noreferrer">{link.url}</a>
           </li>)}
         </ul>
-        {post.images[0] && <a className="portfolio-list__image" href={`#post/${post.id}`} aria-label={`${post.title} 사진 및 상세 보기`}>
-          <img src={post.images[0].url} alt={post.images[0].name} loading="lazy" />
+        {thumbnail && <a className="portfolio-list__image" href={`#post/${post.id}`} aria-label={`${post.title} 사진 및 상세 보기`}>
+          <img src={thumbnail.url} alt={thumbnail.name} loading="lazy" />
         </a>}
+        <DocumentAttachments media={post.images} />
       </li>;
     })}
   </ul>;

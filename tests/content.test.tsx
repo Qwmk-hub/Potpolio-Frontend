@@ -15,13 +15,13 @@ const post: Post = { ...input, id: "post-1", images: [], createdAt: "2026-12-05"
 const response = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body });
 function Probe() { auth = useAuth(); content = useContent(); return null; }
 beforeEach(async () => {
-  fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); fetchMock.mockResolvedValueOnce(response([]));
+  fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); fetchMock.mockResolvedValue(response({}, 401)); fetchMock.mockResolvedValueOnce(response([]));
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
   await act(async () => root.render(<AuthProvider><ContentProvider><Probe /></ContentProvider></AuthProvider>));
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 async function login() {
-  fetchMock.mockResolvedValueOnce(response({ accessToken: "jwt", tokenType: "Bearer", expiresAt: new Date(Date.now()+900000).toISOString(), user: { id: "admin", name: "Admin", email: "a@example.com", role: "ADMIN" } }));
+  fetchMock.mockResolvedValueOnce(response({ accessToken: "jwt", tokenType: "Bearer", expiresAt: new Date(Date.now()+900000).toISOString(), sessionExpiresAt: new Date(Date.now()+1800000).toISOString(), sessionAbsoluteExpiresAt: new Date(Date.now()+43200000).toISOString(), idleTimeoutSeconds: 1800, user: { id: "admin", name: "Admin", email: "a@example.com", role: "ADMIN" } }));
   await act(async () => auth.login("google"));
 }
 it("reads publicly and updates the shared list only after successful writes", async () => {

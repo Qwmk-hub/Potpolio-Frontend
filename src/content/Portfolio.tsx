@@ -9,6 +9,7 @@ import MediaLibrary from "./MediaLibrary";
 import PostList from "./PostList";
 import Pagination from "./Pagination";
 import { formatPostText } from "./formatPostText";
+import DocumentAttachments, { isImage } from "./MediaAttachments";
 import "./content.css";
 
 const PROJECTS_PER_PAGE = 6;
@@ -48,13 +49,13 @@ export default function Portfolio() {
     headingRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const deletePost = async (post: Post) => {
-    if (deleting || !window.confirm(`‘${post.title}’ 글을 삭제할까요? 첨부 사진은 사진 보관함에 남습니다.`)) return;
+    if (deleting || !window.confirm(`‘${post.title}’ 글을 삭제할까요? 첨부 파일은 파일 보관함에 남습니다.`)) return;
     setDeleting(true); setError("");
     try { await remove(post); window.location.hash = post.section; }
     catch (cause) { setError(errorMessage(cause)); } finally { setDeleting(false); }
   };
   return <>
-    {isHome ? <><Showcase /><div className="container"><ContentStatus /></div><Cards />{isAdmin && <div className="container admin-home"><button className="button-primary" onClick={() => setEditor({ section: "projects" })}>글 작성</button><a className="button-link" href="#manage-media">사진 보관함</a></div>}</> :
+    {isHome ? <><Showcase /><div className="container"><ContentStatus /></div><Cards />{isAdmin && <div className="container admin-home"><button className="button-primary" onClick={() => setEditor({ section: "projects" })}>글 작성</button><a className="button-link" href="#manage-media">파일 보관함</a></div>}</> :
       <section className="container portfolio-content">
         <a className="content-back" href="#top">← 홈으로</a>
         <ContentStatus />
@@ -72,13 +73,14 @@ export default function Portfolio() {
           <a className="content-back" href={`#${selected.section}`}>← {sections[selected.section]} 목록</a>
           <div className="post-meta"><span>{sections[selected.section]}</span>{selected.inProgress && <span className="progress-badge">진행중</span>}</div>
           <h1>{selected.title}</h1>{selected.subtitle && <p className="detail-subtitle">{selected.subtitle}</p>}<p className="post-period">{selected.period}</p>
-          {isAdmin && <div className="content-actions"><button onClick={() => setEditor({ post: selected, section: selected.section })}>글 수정</button><button disabled={deleting} onClick={() => void deletePost(selected)}>{deleting ? "삭제 중…" : "글 삭제"}</button><a className="button-link" href="#manage-media">사진 보관함</a></div>}
+          {isAdmin && <div className="content-actions"><button onClick={() => setEditor({ post: selected, section: selected.section })}>글 수정</button><button disabled={deleting} onClick={() => void deletePost(selected)}>{deleting ? "삭제 중…" : "글 삭제"}</button><a className="button-link" href="#manage-media">파일 보관함</a></div>}
           {selected.summary && <p className="detail-summary">{formatPostText(selected.summary)}</p>}<div className="post-body">{formatPostText(selected.body)}</div>
-          {selected.images.length > 0 && <div className="detail-images">{selected.images.map(item => <figure key={item.id}><a href={item.url} target="_blank" rel="noreferrer"><img src={item.url} alt={item.name} loading="lazy" /></a></figure>)}</div>}
+          {selected.images.some(isImage) && <div className="detail-images">{selected.images.filter(isImage).map(item => <figure key={item.id}><a href={item.url} target="_blank" rel="noreferrer"><img src={item.url} alt={item.name} loading="lazy" /></a></figure>)}</div>}
+          <DocumentAttachments media={selected.images} />
           {selected.links.length > 0 && <div className="detail-links"><h2>관련 링크</h2>{selected.links.map((link,index) => <a key={index} href={link.url} target="_blank" rel="noreferrer">{link.label} ↗</a>)}</div>}
         </article>}
         {route.startsWith("post/") && !selected && !loading && !loadError && <div className="content-empty"><h1>글을 찾을 수 없습니다.</h1><p>삭제되었거나 주소가 변경된 글입니다.</p></div>}
-        {route === "manage-media" && <><div className="content-heading"><h1>사진 보관함</h1></div>{isAdmin ? <MediaLibrary /> : <p>관리자 로그인 후 이용할 수 있습니다.</p>}</>}
+        {route === "manage-media" && <><div className="content-heading"><h1>파일 보관함</h1></div>{isAdmin ? <MediaLibrary /> : <p>관리자 로그인 후 이용할 수 있습니다.</p>}</>}
         {route === "info" && <div className="post-detail"><h1>웹사이트 정보</h1><p>박성철의 연구, 개발 프로젝트와 활동을 기록하는 포트폴리오입니다.</p><p>모든 글은 로그인 없이 열람할 수 있습니다. 글 작성과 수정, 삭제는 관리자만 가능합니다.</p><a className="button-link" href="#contact">연락처 보기</a></div>}
         {!section && !["progress", "recent", "info", "manage-media"].includes(route) && !route.startsWith("post/") && <div className="content-empty"><h1>페이지를 찾을 수 없습니다.</h1></div>}
       </section>}
