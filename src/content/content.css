@@ -57,6 +57,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .document-attachments__name small { display: block; margin-top: 4px; color: #66758b; font-size: 12px; }
 .document-attachments__actions { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: #315b90; }
 .document-attachments__actions a:hover { text-decoration: underline; }
+.document-attachments__more { display: inline-block; margin-top: 12px; color: #315b90; font-size: 14px; }
+.document-attachments__more:hover { text-decoration: underline; }
 .media-pdf-preview { display: flex; min-height: 120px; margin-bottom: 8px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #f5f7fa; color: #a33b2c; font-weight: 700; }
 .media-pdf-preview small { color: #52627a; font-size: 12px; font-weight: 400; }
 .detail-links { border-top: 1px solid #dbe2eb; padding: 24px 0; display: flex; gap: 12px; flex-wrap: wrap; }

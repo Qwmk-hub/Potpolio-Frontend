@@ -33,18 +33,33 @@ it("shows PDF open/download links with an encoded download filename, without ima
   expect(host.querySelector("img")).toBeNull(); expect(host.textContent).toContain("PDF");
 });
 
-it("keeps the first real image as the thumbnail when a PDF is attached first", () => {
-  host.innerHTML = renderToStaticMarkup(<PostList posts={[post]} title="수상경력" isAdmin={false} deleting={false} onEdit={() => {}} onDelete={() => {}} />);
-  expect(host.querySelector("img")?.getAttribute("src")).toBe(photo.url);
-  expect(host.querySelectorAll("img")).toHaveLength(1);
-  expect(host.querySelector(".document-attachments")?.textContent).toContain(pdf.name);
+it("keeps the image thumbnail and limits list PDFs to five with a link to all attachments", () => {
+  for (const count of [0, 5, 6, 9]) {
+    const documents = Array.from({ length: count }, (_, index) => ({ ...pdf, id: `pdf-${index}`, name: `파일 ${index + 1}.pdf` }));
+    host.innerHTML = renderToStaticMarkup(<PostList posts={[{ ...post, images: [...documents, photo] }]} title="수상경력" isAdmin={false} deleting={false} onEdit={() => {}} onDelete={() => {}} />);
+    expect(host.querySelector("img")?.getAttribute("src")).toBe(photo.url);
+    expect(host.querySelectorAll("img")).toHaveLength(1);
+    expect(host.querySelectorAll(".document-attachments li")).toHaveLength(Math.min(count, 5));
+    const more = host.querySelector(".document-attachments__more");
+    if (count > 5) {
+      expect(more?.getAttribute("href")).toBe("#post/award");
+      expect(more?.textContent).toContain(`${count}개`);
+      expect(host.querySelector(".document-attachments")?.textContent).not.toContain("파일 6.pdf");
+    } else expect(more).toBeNull();
+  }
 });
 
 it("renders mixed photo/PDF attachments on the public detail page", async () => {
+  const documents = Array.from({ length: 9 }, (_, index) => ({ ...pdf, id: `pdf-${index}`, name: `파일 ${index + 1}.pdf` }));
+  state.posts = [{ ...post, images: [...documents, photo] }];
   history.replaceState(null, "", "#post/award");
   await act(async () => root.render(<Portfolio />));
   expect(host.querySelector(".detail-images img")?.getAttribute("src")).toBe(photo.url);
-  expect(host.querySelector(".document-attachments")?.textContent).toContain(pdf.name);
+  expect(host.querySelectorAll(".document-attachments li")).toHaveLength(9);
+  expect(host.querySelectorAll('.document-attachments a[aria-label$="열기"]')).toHaveLength(9);
+  expect(host.querySelectorAll('.document-attachments a[aria-label$="다운로드"]')).toHaveLength(9);
+  expect(host.querySelector(".document-attachments")?.textContent).toContain("파일 9.pdf");
+  expect(host.querySelector(".document-attachments__more")).toBeNull();
   expect(host.querySelector(".post-body")?.textContent).toBe(post.body);
 });
 

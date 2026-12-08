@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="container footer__inner">
         <div className="footer__brand">
           <strong className="footer__name">박성철 · Park Sung Cheol</strong>
-          <span className="footer__english">Search Intelligence Engineer</span>
+          {/* <span className="footer__english">Search Intelligence Engineer</span> */}
         </div>
         <p className="footer__title">수학적 사고를 바탕으로 AI를 연구하고, 웹 서비스로 연결합니다.</p>
         <address className="footer__contact">

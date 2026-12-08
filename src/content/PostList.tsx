@@ -50,7 +50,7 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
         {thumbnail && <a className="portfolio-list__image" href={`#post/${post.id}`} aria-label={`${post.title} 사진 및 상세 보기`}>
           <img src={thumbnail.url} alt={thumbnail.name} loading="lazy" />
         </a>}
-        <DocumentAttachments media={post.images} />
+        <DocumentAttachments media={post.images} detailHref={`#post/${post.id}`} />
       </li>;
     })}
   </ul>;

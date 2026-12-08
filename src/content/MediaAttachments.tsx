@@ -9,12 +9,13 @@ export function MediaPreview({ media }: { media: Media }) {
     : <img src={media.url} alt={media.name} loading="lazy" />;
 }
 
-export default function DocumentAttachments({ media }: { media: Media[] }) {
+export default function DocumentAttachments({ media, detailHref }: { media: Media[]; detailHref?: string }) {
   const documents = media.filter(isPdf);
   if (!documents.length) return null;
+  const visibleDocuments = detailHref ? documents.slice(0, 5) : documents;
   return <section className="document-attachments" aria-label="첨부 PDF">
     <h3>첨부 PDF</h3>
-    <ul>{documents.map(item => <li key={item.id}>
+    <ul>{visibleDocuments.map(item => <li key={item.id}>
       <span className="document-attachments__badge" aria-hidden="true">PDF</span>
       <span className="document-attachments__name">{item.name}<small>{(item.size / 1024 / 1024).toFixed(2)} MB</small></span>
       <span className="document-attachments__actions">
@@ -22,5 +23,8 @@ export default function DocumentAttachments({ media }: { media: Media[] }) {
         <a href={`${item.url}${item.url.includes("?") ? "&" : "?"}download=${encodeURIComponent(item.name)}`} aria-label={`${item.name} 다운로드`}>다운로드</a>
       </span>
     </li>)}</ul>
+    {detailHref && documents.length > visibleDocuments.length && <a className="document-attachments__more" href={detailHref}>
+      첨부 파일 전체 보기 ({documents.length}개) →
+    </a>}
   </section>;
 }
