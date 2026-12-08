@@ -45,6 +45,7 @@ it("renders mixed photo/PDF attachments on the public detail page", async () => 
   await act(async () => root.render(<Portfolio />));
   expect(host.querySelector(".detail-images img")?.getAttribute("src")).toBe(photo.url);
   expect(host.querySelector(".document-attachments")?.textContent).toContain(pdf.name);
+  expect(host.querySelector(".post-body")?.textContent).toBe(post.body);
 });
 
 it("uploads a PDF without fetching or showing the library and selects the returned attachment", async () => {

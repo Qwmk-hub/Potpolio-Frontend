@@ -17,17 +17,12 @@ function subtitleLabel(post: Post) {
   return post.section === "about" ? "소개" : "개요";
 }
 
-function descriptionLabel(post: Post) {
-  return ["activities", "leadership", "etc"].includes(post.section) ? "주요 활동" : "내용";
-}
-
 export default function PostList({ posts, title, showSection, isAdmin, deleting, onEdit, onDelete }: PostListProps) {
   return <ul className="portfolio-list" aria-label={`${title} 목록`}>
     {posts.map(post => {
       const subtitle = post.subtitle.trim();
       const labeledSubtitle = /^[^:：\n]{1,20}\s*[:：]/.test(subtitle);
-      const description = post.section === "awards" ? post.summary || post.body : post.body || post.summary;
-      const body = formatPostText(description).replace(/^(내용|주요 활동)[ \t]*[:：][ \t]*/, "");
+      const summary = formatPostText(post.summary).replace(/^(요약|내용|주요 활동)[ \t]*[:：][ \t]*/, "");
       const thumbnail = post.images.find(isImage);
       return <li className="portfolio-list__item" key={post.id}>
         <div className="portfolio-list__header">
@@ -44,8 +39,8 @@ export default function PostList({ posts, title, showSection, isAdmin, deleting,
         <ul className="portfolio-list__details">
           {showSection && <li><span className="portfolio-list__label">분류:</span> {sections[post.section]}</li>}
           {subtitle && <li>{labeledSubtitle ? subtitle : <><span className="portfolio-list__label">{subtitleLabel(post)}:</span> {subtitle}</>}</li>}
-          {body && <li className="portfolio-list__body">
-            <span className="portfolio-list__label">{descriptionLabel(post)}:</span>{" "}{body}
+          {summary && <li className="portfolio-list__body">
+            <span className="portfolio-list__label">요약:</span>{" "}{summary}
           </li>}
           {post.links.map((link, index) => <li key={`link-${index}`}>
             <span className="portfolio-list__label">{link.label || "관련 링크"}:</span>{" "}
