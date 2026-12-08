@@ -18,7 +18,7 @@ export interface AuthSession {
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
   }
 }
@@ -33,7 +33,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, acc
     headers,
     credentials: options.credentials ?? "omit",
     cache: "no-store",
-    signal: options.signal ?? AbortSignal.timeout(options.body instanceof FormData ? 45_000 : 15_000),
+    signal: options.signal ?? AbortSignal.timeout(options.body instanceof FormData ? 75_000 : 15_000),
   });
   if (!response.ok) {
     const messages: Record<number, string> = {
@@ -44,10 +44,10 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, acc
       409: "다른 창에서 변경된 글입니다. 최신 글을 확인한 뒤 다시 수정해 주세요.",
       413: "첨부 파일은 5MB 이하로 업로드해 주세요.",
     };
-    const detail = await response.json().catch(() => null) as { message?: string } | null;
+    const detail = await response.json().catch(() => null) as { message?: string; code?: string } | null;
     const message = response.status === 400 && detail?.message && /[가-힣]/.test(detail.message)
       ? detail.message : messages[response.status] || "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, message, detail?.code);
   }
   return response.json() as Promise<T>;
 }

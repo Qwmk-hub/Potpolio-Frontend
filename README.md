@@ -55,7 +55,8 @@ Vite 환경변수는 **빌드 시점**에 포함되므로 GitHub에서 값을 �
 - 로그아웃은 서버 세션과 쿠키를 폐기하고 메모리의 JWT를 지웁니다. 해당 세션의 기존 JWT도 서버에서 즉시 거부합니다. 다른 탭에도 로그아웃을 알립니다. 서버 연결 실패 시 로그아웃 재시도 버튼을 표시합니다.
 - Google `sub`를 사용자 식별자로 사용하며, 백엔드의 `ADMIN_GOOGLE_SUB`와 일치하는 계정만 관리자 권한을 받습니다.
 - 쿠키는 `/api/auth/google`, `/api/auth/refresh`, `/api/auth/logout` 요청에만 전송합니다. 세 엔드포인트는 허용된 `Origin`과 `X-Session-Request: true` 헤더를 검사합니다. 일반 API는 Bearer JWT를 사용합니다.
-- 로컬 `localhost:5173` ↔ `localhost:8080`은 기본 `SameSite=Lax`로 동작합니다. 프론트와 API가 서로 다른 사이트이면 백엔드에 `SESSION_COOKIE_SAME_SITE=None`을 설정하고 HTTPS 및 정확한 `CORS_ALLOWED_ORIGINS`를 사용하세요. 서드파티 쿠키를 차단하는 브라우저까지 지원하려면 `sungcheol.com`과 `api.sungcheol.com`처럼 같은 사이트의 도메인을 사용하고 `Lax`로 설정하세요.
+- 백엔드의 `SESSION_COOKIE_SAME_SITE` 기본값은 `Auto`입니다. 허용 원본이 로컬 HTTP뿐이면 `Lax`, 프로덕션이면 `None; Secure; HttpOnly; Partitioned` 쿠키를 발급합니다. `sungcheol.com`과 Railway처럼 서로 다른 사이트에서도 로그인 복원이 가능하도록 설정합니다. Railway Variables에 기존 `Lax` 값이 남아 있으면 새 백엔드 배포 후 `Auto`로 바꾸세요. HTTPS와 정확한 `CORS_ALLOWED_ORIGINS`도 필요합니다.
+- 쿠키가 누락된 경우에는 유효한 액세스 토큰을 즉시 지우지 않고 쿠키 안내를 표시합니다. 실제 서버 세션 만료·폐기는 즉시 로그아웃 처리합니다. 쿠키를 전면 차단하거나 Partitioned 쿠키를 지원하지 않는 브라우저는 쿠키 허용 또는 같은 사이트의 API 도메인 설정이 필요할 수 있습니다. [쿠키 속성 참고](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
 - 프론트와 백엔드를 함께 업데이트해야 합니다. 백엔드 재시작 시 Flyway가 세션 테이블을 생성합니다. 기존 세션 ID 없는 JWT는 거부하므로 업데이트 후 한 번 다시 로그인해야 합니다.
 
 인증이 필요한 React 컴포넌트에서 `useAuth()`의 `request`를 사용합니다. JWT 첨부, 만료 전 갱신, 401 시 한 번 갱신·재시도, 세션 만료 처리를 담당합니다.
@@ -90,6 +91,7 @@ npm run build
 - 글의 ‘진행중’ 체크는 홈 진행중 목록에 반영됩니다. 최근활동은 소개·Contact를 제외하고 정렬 날짜 내림차순으로 표시합니다.
 - 글 작성·수정의 ‘사진 · PDF 첨부 / 관리’에서 JPEG/PNG/WebP 사진이나 PDF를 업로드하고 글을 저장하세요. 수상경력·프로젝트를 포함한 모든 분류에서 파일당 5MB, 글당 합계 20개까지 첨부할 수 있습니다.
 - PDF는 목록과 상세 페이지에 파일명·용량·열기·다운로드 링크로 표시합니다. 사진 미리보기에는 이미지 파일만 사용합니다. 손상되거나 암호화된 PDF는 서버에서 거부합니다.
+- 새 PDF는 백엔드에서 Ghostscript로 압축한 뒤 저장하며 용량은 저장된 파일 기준으로 표시합니다. 서명·입력 양식이 있거나 압축 효과가 없거나 압축에 실패하면 원본을 유지합니다. 압축 시간을 고려해 파일 업로드 요청은 최대 75초 기다립니다.
 - 저장하면 글에 첨부 파일이 표시됩니다. 업로드 파일은 공개 저장소에 보관되며 URL을 아는 사람은 열 수 있습니다. 글을 삭제해도 파일은 보관함에 남으며, 사용하지 않는 파일은 ‘파일 보관함’에서 삭제할 수 있습니다.
 - JWT 만료 시 작성 내용은 편집창에 남고 다시 로그인할 수 있습니다. 탭을 닫기 전에는 저장해야 합니다.
 - GitHub Pages에서도 동작하도록 해시 주소(`#projects`, `#post/…`)를 사용합니다.

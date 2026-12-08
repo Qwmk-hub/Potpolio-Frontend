@@ -35,6 +35,7 @@ export default function GoogleLogin() {
     <div className="auth-user">
       <span className="auth-user__name">{session.user.name}님</span>
       <button type="button" className="auth-button" disabled={busy} onClick={() => void logout()}>로그아웃</button>
+      {error && <span className="auth-error" role="alert">{error}</span>}
     </div>
   );
 

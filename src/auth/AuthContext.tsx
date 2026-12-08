@@ -13,6 +13,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 const RENEW_INTERVAL = 60_000;
 const EXPIRED = "로그인이 만료되었습니다. 다시 로그인해 주세요.";
+const COOKIE_UNAVAILABLE = "로그인 유지 쿠키를 확인할 수 없습니다. 사이트 쿠키를 허용한 뒤 다시 로그인해 주세요.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
@@ -26,11 +27,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const lastActivity = useRef(Date.now());
   const lastRenewal = useRef(0);
   const lastAttempt = useRef(0);
+  const cookieMissing = useRef(false);
   const channel = useRef<BroadcastChannel | null>(null);
 
   const accept = useCallback((value: AuthSession) => {
     current.current = value; setSession(value); setError("");
     lastRenewal.current = Date.now();
+    lastAttempt.current = Date.now();
+    cookieMissing.current = false;
   }, []);
   const clear = useCallback((message = "") => {
     generation.current++; renewal.current = null;
@@ -84,7 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return result;
     }).catch(cause => {
       if (attempt === generation.current) {
-        if (cause instanceof ApiError && cause.status === 401) clear(EXPIRED);
+        if (cause instanceof ApiError && cause.status === 401 && cause.code === "SESSION_COOKIE_MISSING") {
+          // A blocked cookie does not revoke an otherwise valid in-memory access token.
+          cookieMissing.current = true;
+          if (!current.current || Date.now() >= Date.parse(current.current.expiresAt)) clear(COOKIE_UNAVAILABLE);
+          else setError(COOKIE_UNAVAILABLE);
+        }
+        else if (cause instanceof ApiError && cause.status === 401) clear(EXPIRED);
         else setError("로그인 갱신에 실패했습니다. 연결이 복구되면 다시 시도합니다.");
       }
       throw cause;
@@ -125,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const expireIfIdle = () => {
       const value = current.current;
       if (!value) return true;
+      if (cookieMissing.current && Date.now() >= Date.parse(value.expiresAt)) { clear(COOKIE_UNAVAILABLE); return true; }
       if (Date.now() >= deadline(value)) { clear(EXPIRED); return true; }
       return false;
     };

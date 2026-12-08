@@ -127,6 +127,24 @@ describe("Cookie-backed login session", () => {
     expect(auth.session).toBeNull();
   });
 
+  it("does not refresh immediately when the pointer moves just after login", async () => {
+    await login(); await advance(1_000); await activity();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(auth.session).not.toBeNull();
+  });
+
+  it("distinguishes a missing cookie from an expired session without discarding a valid access token", async () => {
+    await login(); await advance(60_000);
+    fetchMock.mockResolvedValueOnce(response({ code: "SESSION_COOKIE_MISSING" }, 401));
+    await activity();
+    expect(auth.session?.accessToken).toBe("app-jwt"); expect(auth.error).toContain("쿠키");
+    fetchMock.mockResolvedValueOnce(response({ ok: true }));
+    await act(async () => { expect(await auth.request("/api/auth/me")).toEqual({ ok: true }); });
+    fetchMock.mockResolvedValue(response({ code: "SESSION_COOKIE_MISSING" }, 401));
+    await advance(840_000);
+    expect(auth.session).toBeNull(); expect(auth.error).toContain("쿠키");
+  });
+
   it("does not restore an in-flight login after logout and sends logout after login completes", async () => {
     let resolve!: (value: unknown) => void;
     fetchMock.mockReturnValueOnce(new Promise(done => { resolve = done; })).mockResolvedValueOnce(response({ loggedOut: true }));
