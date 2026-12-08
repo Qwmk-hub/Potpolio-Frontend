@@ -47,20 +47,23 @@ it("renders mixed photo/PDF attachments on the public detail page", async () => 
   expect(host.querySelector(".document-attachments")?.textContent).toContain(pdf.name);
 });
 
-it("uploads a PDF via multipart and selects the returned attachment", async () => {
-  state.request.mockResolvedValueOnce([]).mockResolvedValueOnce(pdf);
+it("uploads a PDF without fetching or showing the library and selects the returned attachment", async () => {
+  state.request.mockResolvedValueOnce(pdf);
   const onSelect = vi.fn(), onBusy = vi.fn();
-  await act(async () => root.render(<MediaLibrary onSelect={onSelect} onBusy={onBusy} />));
+  await act(async () => root.render(<MediaLibrary showLibrary={false} onSelect={onSelect} onBusy={onBusy} />));
+  expect(state.request).not.toHaveBeenCalled();
+  expect(host.querySelector(".media-library__grid")).toBeNull();
   const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
   expect(input.accept).toContain("application/pdf");
   const file = new File(["%PDF-1.7 test"], pdf.name, { type: "application/pdf" });
   Object.defineProperty(input, "files", { configurable: true, value: [file] });
   await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
-  const [url, options] = state.request.mock.calls[1];
+  const [url, options] = state.request.mock.calls[0];
   expect(url).toBe("/api/admin/media"); expect(options.method).toBe("POST");
   expect(options.body.get("file").name).toBe(pdf.name);
   expect(onSelect).toHaveBeenCalledWith(pdf); expect(onBusy).toHaveBeenLastCalledWith(false);
-  expect(host.querySelector("img")).toBeNull(); expect(host.textContent).toContain(pdf.name);
+  expect(state.request).toHaveBeenCalledTimes(1);
+  expect(host.querySelector(".media-library__grid")).toBeNull();
 });
 
 it("rejects oversized PDFs before uploading and protects attached files from deletion", async () => {
